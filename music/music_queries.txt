@@ -1,0 +1,67 @@
+-- 1. Récupérer tous les albums
+SELECT * FROM Album;
+
+-- 2. Albums dont le titre contient "Great"
+SELECT * FROM Album WHERE Title LIKE '%Great%';
+
+-- 3. Nombre total d'albums
+SELECT COUNT(*) FROM Album;
+
+-- 4. Supprimer les albums avec "music" dans le nom
+DELETE FROM Album WHERE Title LIKE '%music%';
+
+-- 5. Albums écrits par AC/DC
+SELECT Album.*
+FROM Album
+JOIN Artist ON Album.ArtistId = Artist.ArtistId
+WHERE Artist.Name = 'AC/DC';
+
+-- 6. Titres des albums de AC/DC
+SELECT Track.Name
+FROM Track
+JOIN Album  ON Track.AlbumId  = Album.AlbumId
+JOIN Artist ON Album.ArtistId = Artist.ArtistId
+WHERE Artist.Name = 'AC/DC';
+
+-- 7. Titres de l’album "Let There Be Rock"
+SELECT Track.Name
+FROM Track
+JOIN Album ON Track.AlbumId = Album.AlbumId
+WHERE Album.Title = 'Let There Be Rock';
+
+-- 8. Prix + durée totale de cet album
+SELECT Album.Title,
+       SUM(Track.Milliseconds) AS duree_totale,
+       SUM(Track.UnitPrice)    AS prix_total
+FROM Track
+JOIN Album ON Track.AlbumId = Album.AlbumId
+WHERE Album.Title = 'Let There Be Rock';
+
+-- 9. Coût de toute la discographie de "Deep Purple"
+SELECT SUM(Track.UnitPrice)
+FROM Track
+JOIN Album  ON Track.AlbumId  = Album.AlbumId
+JOIN Artist ON Album.ArtistId = Artist.ArtistId
+WHERE Artist.Name = 'Deep Purple';
+
+-- 10. Créer un album pour ton artiste préféré
+INSERT INTO Artist (Name)
+VALUES ('Mon Artiste Préféré');
+
+INSERT INTO Album (Title, ArtistId)
+VALUES ('Nouvel Album', (SELECT ArtistId FROM Artist WHERE Name = 'Mon Artiste Préféré'));
+
+INSERT INTO Track (Name, AlbumId, MediaTypeId, GenreId, Composer, Milliseconds, Bytes, UnitPrice)
+VALUES (
+    'Ma Première Track',
+    (SELECT AlbumId
+     FROM Album
+     WHERE Title = 'Nouvel Album'
+       AND ArtistId = (SELECT ArtistId FROM Artist WHERE Name = 'Mon Artiste Préféré')),
+    1,
+    1,
+    'Moi',
+    200000,
+    5000000,
+    0.99
+);
